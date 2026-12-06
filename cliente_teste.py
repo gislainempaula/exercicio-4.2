@@ -8,6 +8,7 @@ listar_tarefas, e imprime no stdout UM único envelope JSON (e nada mais):
 
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -15,6 +16,12 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 SERVIDOR = Path(__file__).resolve().parent / "servidor_mcp.py"
+
+# O `autograde validar` concatena o stderr ao stdout antes de enviar a
+# evidência. Os logs do server ("Processing request of type ...", "HTTP
+# Request: ...") chegam ao stderr do cliente e quebrariam o JSON. Por isso o
+# stderr do server é descartado; defina MCP_DEBUG=1 para vê-lo ao depurar.
+DEBUG = os.environ.get("MCP_DEBUG") == "1"
 
 
 def _resultado(call_result):
@@ -42,7 +49,8 @@ def _resultado(call_result):
 
 async def main() -> dict:
     params = StdioServerParameters(command=sys.executable, args=[str(SERVIDOR)])
-    async with stdio_client(params) as (read, write):
+    errlog = sys.stderr if DEBUG else open(os.devnull, "w", encoding="utf-8")
+    async with stdio_client(params, errlog=errlog) as (read, write):
         async with ClientSession(read, write) as session:
             await session.initialize()
 
