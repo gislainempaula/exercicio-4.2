@@ -20,5 +20,13 @@ def criar_tarefa(titulo: str) -> dict:
     return resp.json()
 
 
+@mcp.tool()
+def listar_tarefas() -> list:
+    """Lista todas as tarefas cadastradas na API."""
+    resp = httpx.get(f"{API}/tarefas", timeout=10)
+    resp.raise_for_status()
+    return resp.json()
+
+
 if __name__ == "__main__":
     mcp.run()  # transporte stdio por padrão
