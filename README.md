@@ -51,7 +51,7 @@ autograde validar 4.2
 - **`mcp` fixado na série 1.x** (`mcp>=1.9,<2`): o tutorial usa `mcp.server.fastmcp.FastMCP` e o cliente stdio da série 1.x; a série 2.x reorganizou o pacote.
 - **Mesmo interpretador:** o `cliente_teste.py` sobe o server com `sys.executable`, e não com `"python"` fixo, para garantir que o server rode no mesmo Python que tem o `mcp` instalado.
 - **Parsing robusto:** o cliente lê primeiro o `structuredContent` do resultado da tool e, se não houver, junta os blocos de texto. Assim `listar_resultado` sai sempre como lista, independentemente de como a versão do SDK serializa a resposta.
-- **Stdout limpo:** o cliente imprime só o envelope JSON; os logs do server vão para o stderr.
+- **Stdout limpo:** o cliente imprime só o envelope JSON. Como o `autograde validar` junta o stderr ao stdout antes de enviar a evidência, o cliente também descarta o stderr do server (onde o FastMCP escreve os logs). Para ver esses logs ao depurar, rode com `MCP_DEBUG=1`.
 
 ## Reflexão — o que o MCP abstraiu
 
